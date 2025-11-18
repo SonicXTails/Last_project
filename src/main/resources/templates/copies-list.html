@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Экземпляры книг</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        :root {
+            --bg: radial-gradient(circle at top left, #1e293b, #020617);
+            --card-bg: rgba(15, 23, 42, 0.96);
+            --card-border: rgba(148, 163, 184, 0.5);
+            --accent: #38bdf8;
+            --accent-strong: #0ea5e9;
+            --danger: #f97373;
+            --text-main: #e5e7eb;
+            --text-muted: #9ca3af;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            height: 100%;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: var(--bg);
+            color: var(--text-main);
+        }
+
+        .page {
+            min-height: 100vh;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 24px 16px 32px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* Шапка */
+
+        .top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .logo-block {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-circle {
+            width: 36px;
+            height: 36px;
+            border-radius: 999px;
+            background: radial-gradient(circle at 30% 30%, #38bdf8, #0f172a 70%);
+            box-shadow: 0 0 24px rgba(56, 189, 248, 0.6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 18px;
+            color: #e0f2fe;
+        }
+
+        .logo-text-main {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .logo-text-sub {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .top-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .pill {
+            padding: 6px 14px;
+            border-radius: 999px;
+            border: 1px solid rgba(148, 163, 184, 0.6);
+            font-size: 11px;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            background-color: rgba(15, 23, 42, 0.9);
+            white-space: nowrap;
+        }
+
+        .btn-small {
+            font-size: 12px;
+            padding: 6px 14px;
+            border-radius: 999px;
+            border: 1px solid rgba(148, 163, 184, 0.6);
+            background-color: rgba(15, 23, 42, 0.95);
+            color: var(--text-main);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-small:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        /* Карточка */
+
+        .card {
+            border-radius: 20px;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            box-shadow:
+                    0 20px 40px rgba(15, 23, 42, 0.95),
+                    0 0 0 1px rgba(15, 23, 42, 0.7);
+            padding: 18px 18px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            align-items: flex-start;
+        }
+
+        .card-title-block {
+            max-width: 520px;
+        }
+
+        .card-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .card-subtitle {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .card-header-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .btn-primary {
+            border-radius: 999px;
+            padding: 7px 16px;
+            border: none;
+            font-size: 13px;
+            background: linear-gradient(135deg, #38bdf8, #0ea5e9);
+            color: #0b1120;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 10px 25px rgba(8, 47, 73, 0.8);
+        }
+
+        .btn-primary:hover {
+            filter: brightness(1.05);
+        }
+
+        .btn-outline {
+            border-radius: 999px;
+            padding: 6px 14px;
+            border: 1px solid rgba(148, 163, 184, 0.7);
+            font-size: 12px;
+            background-color: transparent;
+            color: var(--text-muted);
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-outline:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        /* Таблица */
+
+        .table-wrapper {
+            border-radius: 14px;
+            border: 1px solid rgba(30, 64, 175, 0.6);
+            overflow: hidden;
+            background: radial-gradient(circle at top left, rgba(56, 189, 248, 0.08), rgba(15, 23, 42, 0.98));
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        thead {
+            background: rgba(15, 23, 42, 0.98);
+        }
+
+        th, td {
+            padding: 8px 10px;
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        th {
+            font-weight: 500;
+            color: var(--text-muted);
+            border-bottom: 1px solid rgba(30, 64, 175, 0.9);
+        }
+
+        tbody tr:nth-child(odd) {
+            background-color: rgba(15, 23, 42, 0.9);
+        }
+
+        tbody tr:nth-child(even) {
+            background-color: rgba(15, 23, 42, 0.92);
+        }
+
+        tbody tr:hover {
+            background-color: rgba(15, 23, 42, 0.98);
+        }
+
+        .col-status {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-muted);
+        }
+
+        .actions-cell {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .btn-xs {
+            font-size: 11px;
+            padding: 3px 8px;
+            border-radius: 999px;
+            border: 1px solid rgba(148, 163, 184, 0.6);
+            background-color: rgba(15, 23, 42, 0.95);
+            color: var(--text-main);
+            text-decoration: none;
+        }
+
+        .btn-xs:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .btn-xs-danger {
+            border-color: rgba(239, 68, 68, 0.8);
+            color: #fecaca;
+        }
+
+        .btn-xs-danger:hover {
+            border-color: #f97373;
+            color: #fee2e2;
+        }
+
+        .no-data {
+            padding: 12px;
+            text-align: center;
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        /* Footer */
+
+        .footer {
+            margin-top: auto;
+            padding-top: 8px;
+            font-size: 11px;
+            color: var(--text-muted);
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .footer-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+        }
+
+        .footer-links a:hover {
+            color: var(--accent);
+        }
+
+        @media (max-width: 768px) {
+            .card {
+                padding: 14px 12px 12px;
+            }
+            th, td {
+                padding: 7px 8px;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .card-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="page">
+
+    <!-- ШАПКА -->
+    <header class="top-bar">
+        <div class="logo-block">
+            <div class="logo-circle">L</div>
+            <div>
+                <div class="logo-text-main">Last Library · Librarian</div>
+                <div class="logo-text-sub">Экземпляры книг</div>
+            </div>
+        </div>
+
+        <div class="top-actions">
+            <div class="pill">Режим библиотекаря</div>
+            <a class="btn-small" th:href="@{/librarian}">
+                ← К панели библиотекаря
+            </a>
+        </div>
+    </header>
+
+    <!-- КАРТОЧКА: ТАБЛИЦА ЭКЗЕМПЛЯРОВ -->
+    <section class="card">
+
+        <div class="card-header">
+            <div class="card-title-block">
+                <h1 class="card-title">Экземпляры книг</h1>
+                <p class="card-subtitle">
+                    Управляй инвентарными номерами, статусами и связями экземпляров с книгами.
+                </p>
+            </div>
+            <div class="card-header-actions">
+                <a class="btn-primary" th:href="@{/admin/copies/create}">
+                    + Добавить экземпляр
+                </a>
+            </div>
+        </div>
+
+        <div class="table-wrapper" th:if="${!#lists.isEmpty(copies)}">
+            <table>
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Инвентарный номер</th>
+                    <th>Книга</th>
+                    <th>Статус</th>
+                    <th style="width: 220px;">Действия</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="c : ${copies}">
+                    <td th:text="${c.id}">1</td>
+                    <td th:text="${c.inventoryNumber}">INV-001</td>
+                    <td th:text="${c.book != null ? c.book.title : '—'}">Книга</td>
+                    <td class="col-status" th:text="${c.status}">AVAILABLE</td>
+                    <td>
+                        <div class="actions-cell">
+                            <a class="btn-xs"
+                               th:href="@{'/admin/copies/edit/' + ${c.id}}">
+                                Изменить
+                            </a>
+
+                            <form th:action="@{'/admin/copies/delete/' + ${c.id}}"
+                                  method="post"
+                                  onsubmit="return confirm('Удалить экземпляр?');">
+                                <button type="submit" class="btn-xs btn-xs-danger">
+                                    Удалить
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="no-data" th:if="${#lists.isEmpty(copies)}">
+            Экземпляров пока нет. Нажми «Добавить экземпляр», чтобы создать первый.
+        </div>
+
+    </section>
+
+    <!-- НИЗ СТРАНИЦЫ -->
+    <footer class="footer">
+        <span>Last_project · экземпляры книг</span>
+        <div class="footer-links">
+            <a th:href="@{/}">На главную</a>
+            <span>·</span>
+            <a th:href="@{/logout}">Выход</a>
+        </div>
+    </footer>
+
+</div>
+</body>
+</html>

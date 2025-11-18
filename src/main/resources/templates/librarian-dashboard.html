@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Панель библиотекаря</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        :root {
+            --bg: radial-gradient(circle at top left, #1e293b, #020617);
+            --card-bg: rgba(15, 23, 42, 0.96);
+            --card-border: rgba(148, 163, 184, 0.5);
+            --accent: #38bdf8;
+            --text-main: #e5e7eb;
+            --text-muted: #9ca3af;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            height: 100%;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: var(--bg);
+            color: var(--text-main);
+        }
+
+        .page {
+            min-height: 100vh;
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 24px 16px 32px;
+            display: flex;
+            flex-direction: column;
+            gap: 22px;
+        }
+
+        /* Шапка */
+
+        .top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            flex-wrap: wrap;
+        }
+
+        .logo-block {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-circle {
+            width: 36px;
+            height: 36px;
+            border-radius: 999px;
+            background: radial-gradient(circle at 30% 30%, #38bdf8, #0f172a 70%);
+            box-shadow: 0 0 26px rgba(56, 189, 248, 0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 18px;
+            color: #e0f2fe;
+        }
+
+        .logo-text-main {
+            font-size: 19px;
+            font-weight: 600;
+        }
+
+        .logo-text-sub {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .top-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .pill {
+            padding: 6px 14px;
+            border-radius: 999px;
+            border: 1px solid rgba(148, 163, 184, 0.6);
+            font-size: 11px;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            background-color: rgba(15, 23, 42, 0.9);
+            white-space: nowrap;
+        }
+
+        .btn-small {
+            font-size: 12px;
+            padding: 7px 14px;
+            border-radius: 999px;
+            border: 1px solid rgba(148, 163, 184, 0.6);
+            background-color: rgba(15, 23, 42, 0.95);
+            color: var(--text-main);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+        }
+
+        .btn-small:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        /* Основная карточка */
+
+        .card {
+            border-radius: 20px;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            box-shadow:
+                    0 20px 40px rgba(15, 23, 42, 0.95),
+                    0 0 0 1px rgba(15, 23, 42, 0.7);
+            padding: 18px 18px 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            align-items: flex-start;
+        }
+
+        .card-title-block {
+            max-width: 520px;
+        }
+
+        .card-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .card-subtitle {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .card-header-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .btn-outline {
+            border-radius: 999px;
+            padding: 7px 16px;
+            border: 1px solid rgba(148, 163, 184, 0.7);
+            font-size: 13px;
+            background-color: transparent;
+            color: var(--text-muted);
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-outline:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        /* Сетка разделов */
+
+        .sections-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+            margin-top: 8px;
+        }
+
+        @media (max-width: 900px) {
+            .sections-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 640px) {
+            .sections-grid {
+                grid-template-columns: minmax(0, 1fr);
+            }
+        }
+
+        .section-card {
+            border-radius: 16px;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            padding: 12px 12px 11px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .section-label {
+            font-size: 11px;
+            color: var(--accent);
+        }
+
+        .section-title {
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .section-text {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .section-actions {
+            margin-top: 8px;
+            display: flex;
+            justify-content: flex-start;
+        }
+
+        .btn-main {
+            border-radius: 999px;
+            padding: 7px 14px;
+            border: none;
+            font-size: 12px;
+            background: linear-gradient(135deg, #38bdf8, #0ea5e9);
+            color: #0b1120;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-main:hover {
+            filter: brightness(1.05);
+        }
+
+        /* Footer */
+
+        .footer {
+            margin-top: auto;
+            padding-top: 10px;
+            font-size: 11px;
+            color: var(--text-muted);
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .footer-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+        }
+
+        .footer-links a:hover {
+            color: var(--accent);
+        }
+    </style>
+</head>
+<body>
+<div class="page">
+
+    <!-- Шапка -->
+    <header class="top-bar">
+        <div class="logo-block">
+            <div class="logo-circle">L</div>
+            <div>
+                <div class="logo-text-main">Last Library · Librarian</div>
+                <div class="logo-text-sub">Рабочее место библиотекаря</div>
+            </div>
+        </div>
+
+        <div class="top-actions">
+            <div class="pill">Роль: библиотекарь</div>
+            <a class="btn-small" th:href="@{/}">На главную</a>
+            <a class="btn-small" th:href="@{/logout}">Выйти</a>
+        </div>
+    </header>
+
+    <!-- Основной блок -->
+    <section class="card">
+        <div class="card-header">
+            <div class="card-title-block">
+                <h1 class="card-title">Панель библиотекаря</h1>
+                <p class="card-subtitle">
+                    Разделы для ежедневной работы: книги, справочники, экземпляры,
+                    выдачи и штрафы.
+                </p>
+            </div>
+            <div class="card-header-actions">
+                <a class="btn-outline" th:href="@{/admin}">
+                    Панель администратора
+                </a>
+            </div>
+        </div>
+
+        <div class="sections-grid">
+
+            <!-- Книги -->
+            <div class="section-card">
+                <div class="section-label">Каталог</div>
+                <div class="section-title">Книги</div>
+                <div class="section-text">
+                    Управление списком книг: создание, редактирование, поиск,
+                    фильтрация, логическое и физическое удаление.
+                </div>
+                <div class="section-actions">
+                    <a class="btn-main" th:href="@{/admin/books}">
+                        Открыть книги
+                    </a>
+                </div>
+            </div>
+
+            <!-- Авторы -->
+            <div class="section-card">
+                <div class="section-label">Справочники</div>
+                <div class="section-title">Авторы</div>
+                <div class="section-text">
+                    Справочник авторов: добавление, редактирование и удаление.
+                    Используется при создании книг.
+                </div>
+                <div class="section-actions">
+                    <a class="btn-main" th:href="@{/admin/authors}">
+                        Открыть авторов
+                    </a>
+                </div>
+            </div>
+
+            <!-- Жанры -->
+            <div class="section-card">
+                <div class="section-label">Справочники</div>
+                <div class="section-title">Жанры</div>
+                <div class="section-text">
+                    Управление жанрами, доступными для книг: создание, изменение и удаление.
+                </div>
+                <div class="section-actions">
+                    <a class="btn-main" th:href="@{/admin/genres}">
+                        Открыть жанры
+                    </a>
+                </div>
+            </div>
+
+            <!-- Экземпляры книг -->
+            <div class="section-card">
+                <div class="section-label">Фонд</div>
+                <div class="section-title">Экземпляры книг</div>
+                <div class="section-text">
+                    Инвентарные номера и статусы экземпляров
+                    (доступен, выдан, зарезервирован, утерян).
+                </div>
+                <div class="section-actions">
+                    <a class="btn-main" th:href="@{/admin/copies}">
+                        Открыть экземпляры
+                    </a>
+                </div>
+            </div>
+
+            <!-- Выдачи -->
+            <div class="section-card">
+                <div class="section-label">Работа с читателями</div>
+                <div class="section-title">Выдачи книг</div>
+                <div class="section-text">
+                    Оформление выдачи, контроль сроков возврата,
+                    фиксация даты возврата и состояния экземпляров.
+                </div>
+                <div class="section-actions">
+                    <a class="btn-main" th:href="@{/admin/loans}">
+                        Открыть выдачи
+                    </a>
+                </div>
+            </div>
+
+            <!-- Штрафы -->
+            <div class="section-card">
+                <div class="section-label">Финансы</div>
+                <div class="section-title">Штрафы</div>
+                <div class="section-text">
+                    Учёт штрафов за просрочку, суммы, привязка к выдачам и статус оплаты.
+                </div>
+                <div class="section-actions">
+                    <a class="btn-main" th:href="@{/admin/fines}">
+                        Открыть штрафы
+                    </a>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <span>Last_project · панель библиотекаря</span>
+        <div class="footer-links">
+            <a th:href="@{/}">Главная</a>
+            <span>·</span>
+            <a th:href="@{/logout}">Выход</a>
+        </div>
+    </footer>
+
+</div>
+</body>
+</html>

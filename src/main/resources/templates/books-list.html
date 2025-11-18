@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Книги</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        :root {
+            --bg: radial-gradient(circle at top left, #1e293b, #020617);
+            --card-bg: rgba(15, 23, 42, 0.96);
+            --card-border: rgba(148, 163, 184, 0.5);
+            --accent: #38bdf8;
+            --accent-soft: rgba(56, 189, 248, 0.16);
+            --accent-strong: #0ea5e9;
+            --danger: #f97373;
+            --text-main: #e5e7eb;
+            --text-muted: #9ca3af;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            height: 100%;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: var(--bg);
+            color: var(--text-main);
+        }
+
+        .page {
+            min-height: 100vh;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 24px 16px 32px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* Шапка */
+
+        .top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .logo-block {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-circle {
+            width: 36px;
+            height: 36px;
+            border-radius: 999px;
+            background: radial-gradient(circle at 30% 30%, #38bdf8, #0f172a 70%);
+            box-shadow: 0 0 24px rgba(56, 189, 248, 0.6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 18px;
+            color: #e0f2fe;
+        }
+
+        .logo-text-main {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .logo-text-sub {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .top-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .pill {
+            padding: 6px 14px;
+            border-radius: 999px;
+            border: 1px solid rgba(148, 163, 184, 0.6);
+            font-size: 11px;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            background-color: rgba(15, 23, 42, 0.9);
+            white-space: nowrap;
+        }
+
+        .btn-small {
+            font-size: 12px;
+            padding: 6px 14px;
+            border-radius: 999px;
+            border: 1px solid rgba(148, 163, 184, 0.6);
+            background-color: rgba(15, 23, 42, 0.95);
+            color: var(--text-main);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-small:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        /* Карточки */
+
+        .card {
+            border-radius: 20px;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            box-shadow:
+                    0 20px 40px rgba(15, 23, 42, 0.95),
+                    0 0 0 1px rgba(15, 23, 42, 0.7);
+            padding: 18px 18px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            align-items: flex-start;
+        }
+
+        .card-title-block {
+            max-width: 520px;
+        }
+
+        .card-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .card-subtitle {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .card-header-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .btn-primary {
+            border-radius: 999px;
+            padding: 7px 16px;
+            border: none;
+            font-size: 13px;
+            background: linear-gradient(135deg, #38bdf8, #0ea5e9);
+            color: #0b1120;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 10px 25px rgba(8, 47, 73, 0.8);
+        }
+
+        .btn-primary:hover {
+            filter: brightness(1.05);
+        }
+
+        .btn-outline {
+            border-radius: 999px;
+            padding: 6px 14px;
+            border: 1px solid rgba(148, 163, 184, 0.7);
+            font-size: 12px;
+            background-color: transparent;
+            color: var(--text-muted);
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-outline:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        /* Фильтры */
+
+        .filters-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 12px 16px;
+            margin-top: 8px;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .filter-group label {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .filter-group input[type="text"],
+        .filter-group select {
+            border-radius: 10px;
+            border: 1px solid rgba(148, 163, 184, 0.6);
+            background-color: rgba(15, 23, 42, 0.9);
+            color: var(--text-main);
+            padding: 7px 9px;
+            font-size: 13px;
+            outline: none;
+        }
+
+        .filter-group input[type="text"]:focus,
+        .filter-group select:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.6);
+        }
+
+        .filters-actions {
+            margin-top: 6px;
+            display: flex;
+            justify-content: flex-start;
+            gap: 10px;
+        }
+
+        .btn-filter {
+            border-radius: 999px;
+            padding: 7px 16px;
+            border: none;
+            font-size: 13px;
+            background-color: var(--accent-soft);
+            color: var(--accent-strong);
+            cursor: pointer;
+        }
+
+        .btn-filter:hover {
+            background-color: rgba(56, 189, 248, 0.28);
+        }
+
+        /* Таблица */
+
+        .table-wrapper {
+            border-radius: 14px;
+            border: 1px solid rgba(30, 64, 175, 0.6);
+            overflow: hidden;
+            background: radial-gradient(circle at top left, rgba(56, 189, 248, 0.08), rgba(15, 23, 42, 0.98));
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        thead {
+            background: rgba(15, 23, 42, 0.98);
+        }
+
+        th, td {
+            padding: 8px 10px;
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        th {
+            font-weight: 500;
+            color: var(--text-muted);
+            border-bottom: 1px solid rgba(30, 64, 175, 0.9);
+        }
+
+        tbody tr:nth-child(odd) {
+            background-color: rgba(15, 23, 42, 0.9);
+        }
+
+        tbody tr:nth-child(even) {
+            background-color: rgba(15, 23, 42, 0.92);
+        }
+
+        tbody tr:hover {
+            background-color: rgba(15, 23, 42, 0.98);
+        }
+
+        .col-title {
+            font-weight: 500;
+        }
+
+        .col-deleted {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .checkbox-cell {
+            text-align: center;
+        }
+
+        .actions-cell {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .btn-xs {
+            font-size: 11px;
+            padding: 3px 8px;
+            border-radius: 999px;
+            border: 1px solid rgba(148, 163, 184, 0.6);
+            background-color: rgba(15, 23, 42, 0.95);
+            color: var(--text-main);
+            text-decoration: none;
+        }
+
+        .btn-xs:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .btn-xs-danger {
+            border-color: rgba(239, 68, 68, 0.8);
+            color: #fecaca;
+        }
+
+        .btn-xs-danger:hover {
+            border-color: #f97373;
+            color: #fee2e2;
+        }
+
+        .bulk-actions {
+            margin-top: 10px;
+        }
+
+        .hidden-soft-form {
+            display: none;
+        }
+
+        /* Пагинация */
+
+        .pagination {
+            margin-top: 12px;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .pagination-pages {
+            margin-top: 4px;
+        }
+
+        .pagination-pages a {
+            color: var(--accent-strong);
+            text-decoration: none;
+            padding: 2px 6px;
+            border-radius: 999px;
+            border: 1px solid transparent;
+        }
+
+        .pagination-pages a:hover {
+            border-color: rgba(56, 189, 248, 0.7);
+            background-color: rgba(15, 23, 42, 0.95);
+        }
+
+        .pagination-pages span.current {
+            padding: 2px 6px;
+            border-radius: 999px;
+            border: 1px solid rgba(148, 163, 184, 0.6);
+        }
+
+        /* Footer */
+
+        .footer {
+            margin-top: auto;
+            padding-top: 8px;
+            font-size: 11px;
+            color: var(--text-muted);
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .footer-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+        }
+
+        .footer-links a:hover {
+            color: var(--accent);
+        }
+
+        @media (max-width: 768px) {
+            .card {
+                padding: 14px 12px 12px;
+            }
+            th, td {
+                padding: 7px 8px;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .card-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="page">
+
+    <!-- ШАПКА -->
+    <header class="top-bar">
+        <div class="logo-block">
+            <div class="logo-circle">L</div>
+            <div>
+                <div class="logo-text-main">Last Library · Admin</div>
+                <div class="logo-text-sub">Каталог книг</div>
+            </div>
+        </div>
+
+        <div class="top-actions">
+            <div class="pill">Режим администратора</div>
+            <a class="btn-small" th:href="@{/admin}">
+                ← В админ-панель
+            </a>
+            <a class="btn-small" th:href="@{/}">
+                На главную
+            </a>
+        </div>
+    </header>
+
+    <!-- КАРТОЧКА: ФИЛЬТРЫ -->
+    <section class="card">
+        <div class="card-header">
+            <div class="card-title-block">
+                <h1 class="card-title">Каталог книг (админ)</h1>
+                <p class="card-subtitle">
+                    Фильтруй по названию, автору и жанру, выбирай сортировку и управляй логическим/физическим удалением книг.
+                </p>
+            </div>
+            <div class="card-header-actions">
+                <a class="btn-primary" th:href="@{/admin/books/create}">
+                    + Добавить книгу
+                </a>
+            </div>
+        </div>
+
+        <form th:action="@{/admin/books}" method="get">
+            <div class="filters-grid">
+                <div class="filter-group">
+                    <label for="titleFilter">Название содержит</label>
+                    <input id="titleFilter" type="text" name="title"
+                           th:value="${titleFilter}">
+                </div>
+
+                <div class="filter-group">
+                    <label for="authorFilter">Автор</label>
+                    <select id="authorFilter" name="authorId">
+                        <option value="" th:text="'Любой'"></option>
+                        <option th:each="a : ${authors}"
+                                th:value="${a.id}"
+                                th:text="${a.name}"
+                                th:selected="${authorFilter} == ${a.id}">
+                        </option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="genreFilter">Жанр</label>
+                    <select id="genreFilter" name="genreId">
+                        <option value="" th:text="'Любой'"></option>
+                        <option th:each="g : ${genres}"
+                                th:value="${g.id}"
+                                th:text="${g.name}"
+                                th:selected="${genreFilter} == ${g.id}">
+                        </option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label>Сортировка</label>
+                    <div style="display:flex; gap:6px;">
+                        <select name="sort">
+                            <option value="title" th:selected="${sort} == 'title'">Название</option>
+                            <option value="year" th:selected="${sort} == 'year'">Год</option>
+                        </select>
+                        <select name="dir">
+                            <option value="asc" th:selected="${dir} == 'asc'">↑</option>
+                            <option value="desc" th:selected="${dir} == 'desc'">↓</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="filters-actions">
+                <button type="submit" class="btn-filter">Применить фильтры</button>
+            </div>
+        </form>
+    </section>
+
+    <!-- КАРТОЧКА: ТАБЛИЦА КНИГ -->
+    <section class="card">
+
+        <form th:action="@{/admin/books/delete}" method="post">
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                    <tr>
+                        <th class="checkbox-cell">
+                            <input type="checkbox" onclick="
+                                const cbs = document.querySelectorAll('.check-book');
+                                for (let i = 0; i < cbs.length; i++) { cbs[i].checked = this.checked; }">
+                        </th>
+                        <th>ID</th>
+                        <th>Название</th>
+                        <th>ISBN</th>
+                        <th>Год</th>
+                        <th>Автор</th>
+                        <th>Жанр</th>
+                        <th>Удалён логически</th>
+                        <th>Действия</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="b : ${books}">
+                        <td class="checkbox-cell">
+                            <input type="checkbox" class="check-book"
+                                   name="ids" th:value="${b.id}">
+                        </td>
+                        <td th:text="${b.id}">1</td>
+                        <td class="col-title" th:text="${b.title}">Название</td>
+                        <td th:text="${b.isbn}">ISBN</td>
+                        <td th:text="${b.year}">2024</td>
+                        <td th:text="${b.author.name}">Автор</td>
+                        <td th:text="${b.genre.name}">Жанр</td>
+                        <td class="col-deleted" th:text="${b.deleted}">false</td>
+                        <td>
+                            <div class="actions-cell">
+                                <a class="btn-xs"
+                                   th:href="@{'/admin/books/edit/' + ${b.id}}">
+                                    Редактировать
+                                </a>
+
+                                <form th:action="@{'/admin/books/soft-delete/' + ${b.id}}"
+                                      method="post" style="display:inline">
+                                    <button type="submit" class="btn-xs">
+                                        Лог. удалить
+                                    </button>
+                                </form>
+
+                                <form th:action="@{'/admin/books/delete/' + ${b.id}}"
+                                      method="post" style="display:inline">
+                                    <button type="submit" class="btn-xs btn-xs-danger">
+                                        Физ. удалить
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="bulk-actions">
+                <button type="submit" class="btn-xs btn-xs-danger">
+                    Физ. удалить отмеченные
+                </button>
+            </div>
+        </form>
+
+        <!-- Вспомогательная форма для логического удаления (как у тебя было) -->
+        <form th:action="@{/admin/books/soft-delete}" method="post" class="hidden-soft-form">
+            <div th:each="b : ${books}">
+                <input type="checkbox" name="ids" th:value="${b.id}"
+                       th:checked="${false}">
+            </div>
+        </form>
+
+        <!-- ПАГИНАЦИЯ -->
+        <div class="pagination">
+            <p>
+                Страница <span th:text="${page.number + 1}">1</span>
+                из <span th:text="${page.totalPages}">1</span>
+            </p>
+
+            <div class="pagination-pages" th:if="${page.totalPages > 1}">
+                <span th:each="i : ${#numbers.sequence(0, page.totalPages - 1)}">
+                    <a th:if="${i != page.number}"
+                       th:href="@{/admin/books(page=${i},size=${page.size},
+                            sort=${sort},dir=${dir},
+                            title=${titleFilter},
+                            authorId=${authorFilter},
+                            genreId=${genreFilter})}"
+                       th:text="${i + 1}">1</a>
+                    <span th:if="${i == page.number}"
+                          class="current"
+                          th:text="${i + 1}">1</span>
+                    &nbsp;
+                </span>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- НИЗ СТРАНИЦЫ -->
+    <footer class="footer">
+        <span>Last_project · каталог книг</span>
+        <div class="footer-links">
+            <a th:href="@{/}">На главную</a>
+            <span>·</span>
+            <a th:href="@{/logout}">Выход</a>
+        </div>
+    </footer>
+
+</div>
+</body>
+</html>

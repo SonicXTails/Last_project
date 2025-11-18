@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Конвертер валют</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        :root {
+            --bg: radial-gradient(circle at top left, #1e293b, #020617);
+            --card-bg: rgba(15, 23, 42, 0.96);
+            --card-border: rgba(148, 163, 184, 0.5);
+            --accent: #38bdf8;
+            --accent-strong: #0ea5e9;
+            --text-main: #e5e7eb;
+            --text-muted: #9ca3af;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            height: 100%;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: var(--bg);
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .wrapper {
+            width: 100%;
+            max-width: 480px;
+            padding: 24px 16px;
+        }
+
+        .card {
+            border-radius: 20px;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            box-shadow:
+                    0 20px 40px rgba(15, 23, 42, 0.95),
+                    0 0 0 1px rgba(15, 23, 42, 0.7);
+            padding: 18px 18px 16px;
+        }
+
+        .card-header {
+            margin-bottom: 16px;
+        }
+
+        .card-title {
+            font-size: 22px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .card-subtitle {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 12px;
+        }
+
+        .row-inline {
+            display: grid;
+            grid-template-columns: 1.4fr 1fr 1fr;
+            gap: 8px;
+            align-items: center;
+        }
+
+        @media (max-width: 540px) {
+            .row-inline {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .field label {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        input[type="number"],
+        select {
+            border-radius: 10px;
+            border: 1px solid rgba(148, 163, 184, 0.7);
+            background-color: rgba(15, 23, 42, 0.9);
+            color: var(--text-main);
+            padding: 8px 10px;
+            font-size: 14px;
+            outline: none;
+            width: 100%;
+        }
+
+        input[type="number"]:focus,
+        select:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.6);
+        }
+
+        select {
+            cursor: pointer;
+        }
+
+        .arrow {
+            text-align: center;
+            font-size: 18px;
+            color: var(--text-muted);
+            display: none;
+        }
+
+        @media (max-width: 540px) {
+            .arrow {
+                display: block;
+            }
+        }
+
+        .btn-primary {
+            margin-top: 4px;
+            border-radius: 999px;
+            padding: 9px 16px;
+            border: none;
+            font-size: 14px;
+            background: linear-gradient(135deg, #38bdf8, #0ea5e9);
+            color: #0b1120;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+        }
+
+        .btn-primary:hover {
+            filter: brightness(1.05);
+        }
+
+        .bottom-links {
+            margin-top: 12px;
+            font-size: 12px;
+            color: var(--text-muted);
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .bottom-links a {
+            color: var(--accent-strong);
+            text-decoration: none;
+        }
+
+        .bottom-links a:hover {
+            text-decoration: underline;
+        }
+
+        .hint {
+            margin-top: 4px;
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+<body>
+<div class="wrapper">
+    <div class="card">
+        <header class="card-header">
+            <h1 class="card-title">Конвертер валют</h1>
+            <p class="card-subtitle">
+                Введи сумму, выбери исходную и целевую валюту — результат будет показан на отдельной странице.
+            </p>
+        </header>
+
+        <form th:action="@{/converter}" method="post">
+            <div class="row-inline">
+                <div class="field">
+                    <label for="amount">Сумма</label>
+                    <input id="amount" type="number" step="any" name="amount" placeholder="Например: 1000">
+                </div>
+
+                <div class="field">
+                    <label for="from">Из валюты</label>
+                    <select id="from" name="from">
+                        <option value="RUB">RUB</option>
+                        <option value="USD">USD</option>
+                        <option value="EUR">EUR</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="to">В валюту</label>
+                    <select id="to" name="to">
+                        <option value="RUB">RUB</option>
+                        <option value="USD">USD</option>
+                        <option value="EUR">EUR</option>
+                    </select>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-primary">
+                Конвертировать
+            </button>
+
+            <p class="hint">
+                Курсы валют задаются на стороне сервера — фронт только отправляет сумму и выбранные коды валют.
+            </p>
+        </form>
+
+        <div class="bottom-links">
+            <a th:href="@{/}">← На главную</a>
+            <span>Last_project · конвертер валют</span>
+        </div>
+    </div>
+</div>
+</body>
+</html>

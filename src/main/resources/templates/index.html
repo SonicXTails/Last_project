@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Last_project – Главная</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        :root {
+            --bg: radial-gradient(circle at top left, #1e293b, #020617);
+            --card-bg: rgba(15, 23, 42, 0.96);
+            --card-border: rgba(148, 163, 184, 0.5);
+            --accent: #38bdf8;
+            --accent-strong: #0ea5e9;
+            --text-main: #e5e7eb;
+            --text-muted: #9ca3af;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            height: 100%;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: var(--bg);
+            color: var(--text-main);
+        }
+
+        .page {
+            min-height: 100vh;
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 28px 18px 32px;
+            display: flex;
+            flex-direction: column;
+            gap: 22px;
+        }
+
+        /* Шапка */
+
+        .top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            flex-wrap: wrap;
+        }
+
+        .logo-block {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-circle {
+            width: 38px;
+            height: 38px;
+            border-radius: 999px;
+            background: radial-gradient(circle at 30% 30%, #38bdf8, #0f172a 70%);
+            box-shadow: 0 0 26px rgba(56, 189, 248, 0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 18px;
+            color: #e0f2fe;
+        }
+
+        .logo-text-main {
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .logo-text-sub {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .top-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .pill {
+            padding: 6px 14px;
+            border-radius: 999px;
+            border: 1px solid rgba(148, 163, 184, 0.6);
+            font-size: 11px;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            background-color: rgba(15, 23, 42, 0.9);
+            white-space: nowrap;
+        }
+
+        .btn-small {
+            font-size: 12px;
+            padding: 7px 14px;
+            border-radius: 999px;
+            border: 1px solid rgba(148, 163, 184, 0.6);
+            background-color: rgba(15, 23, 42, 0.95);
+            color: var(--text-main);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-small:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        /* Hero-блок */
+
+        .hero {
+            display: grid;
+            grid-template-columns: minmax(0, 3fr) minmax(0, 2.3fr);
+            gap: 18px;
+        }
+
+        .hero-main {
+            padding-right: 4px;
+        }
+
+        .hero-title {
+            font-size: 26px;
+            font-weight: 650;
+            margin-bottom: 8px;
+        }
+
+        .hero-subtitle {
+            font-size: 14px;
+            color: var(--text-muted);
+            max-width: 480px;
+        }
+
+        .hero-badges {
+            margin-top: 14px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .badge {
+            font-size: 11px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            border: 1px solid rgba(148, 163, 184, 0.6);
+            color: var(--text-muted);
+        }
+
+        .hero-card {
+            border-radius: 18px;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            padding: 14px 16px;
+            box-shadow:
+                    0 18px 32px rgba(15, 23, 42, 0.9),
+                    0 0 0 1px rgba(15, 23, 42, 0.7);
+        }
+
+        .hero-card-title {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .hero-card-text {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        /* Секции-сетки */
+
+        .section-title-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-top: 8px;
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .section-subtitle {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .grid {
+            margin-top: 10px;
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .card-link {
+            border-radius: 16px;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            padding: 12px 12px 11px;
+            text-decoration: none;
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card-link::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at top left,
+            rgba(56, 189, 248, 0.16),
+            transparent 55%);
+            opacity: 0;
+            transition: opacity 0.18s ease-out;
+        }
+
+        .card-link:hover::before {
+            opacity: 1;
+        }
+
+        .card-link-title {
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .card-link-desc {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .card-link-tag {
+            font-size: 11px;
+            color: var(--accent);
+        }
+
+        /* Footer */
+
+        .footer {
+            margin-top: auto;
+            padding-top: 10px;
+            font-size: 11px;
+            color: var(--text-muted);
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .footer-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+        }
+
+        .footer-links a:hover {
+            color: var(--accent);
+        }
+
+        @media (max-width: 900px) {
+            .grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 720px) {
+            .hero {
+                grid-template-columns: minmax(0, 1fr);
+            }
+        }
+
+        @media (max-width: 540px) {
+            .grid {
+                grid-template-columns: minmax(0, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="page">
+
+    <!-- Шапка -->
+    <header class="top-bar">
+        <div class="logo-block">
+            <div class="logo-circle">L</div>
+            <div>
+                <div class="logo-text-main">Last_project · Library</div>
+                <div class="logo-text-sub">
+                    Информационная система управления библиотекой
+                </div>
+            </div>
+        </div>
+
+        <div class="top-actions">
+            <div class="pill">Главная</div>
+            <a class="btn-small" th:href="@{/login}">Вход</a>
+            <a class="btn-small" th:href="@{/register}">Регистрация</a>
+        </div>
+    </header>
+
+    <!-- Hero -->
+    <section class="hero">
+        <div class="hero-main">
+            <h1 class="hero-title">
+                Управление библиотекой, ролями и API в одном приложении
+            </h1>
+            <p class="hero-subtitle">
+                В этом проекте собраны CRUD-операции с базой, роли пользователей,
+                веб-интерфейс для библиотеки и REST API для работы с каталогом книг.
+            </p>
+
+            <div class="hero-badges">
+                <span class="badge">CRUD · 8+ таблиц</span>
+                <span class="badge">Роли: Admin / Librarian / Reader</span>
+                <span class="badge">REST + JWT</span>
+            </div>
+        </div>
+
+        <div class="hero-card">
+            <div class="hero-card-title">Быстрый старт</div>
+            <p class="hero-card-text">
+                • Зарегистрируйся или войди как существующий пользователь.<br>
+                • Администратор управляет пользователями и справочниками.<br>
+                • Библиотекарь работает с книгами, экземплярами, выдачами и штрафами.<br>
+                • Читатель просматривает каталог и свои выдачи.
+            </p>
+        </div>
+    </section>
+
+    <!-- Раздел: утилиты -->
+    <section>
+        <div class="section-title-row">
+            <div>
+                <div class="section-title">Утилиты</div>
+                <div class="section-subtitle">
+                    Страницы из прошлых практик: калькулятор и конвертер валют.
+                </div>
+            </div>
+        </div>
+
+        <div class="grid">
+            <a class="card-link" th:href="@{/calculator}">
+                <div class="card-link-title">Калькулятор</div>
+                <div class="card-link-desc">
+                    Базовые арифметические операции с переходом на страницу результата
+                    через <code>@PostMapping</code>.
+                </div>
+                <div class="card-link-tag">/calculator</div>
+            </a>
+
+            <a class="card-link" th:href="@{/converter}">
+                <div class="card-link-title">Конвертер валют</div>
+                <div class="card-link-desc">
+                    Перевод между RUB, USD, EUR с использованием
+                    <code>@GetMapping</code> и <code>@PostMapping</code>.
+                </div>
+                <div class="card-link-tag">/converter</div>
+            </a>
+
+            <a class="card-link" th:href="@{/api/books}">
+                <div class="card-link-title">Каталог книг (REST JSON)</div>
+                <div class="card-link-desc">
+                    Публичный REST-эндпоинт для работы с книгами: JSON-ответы для клиента или Postman.
+                </div>
+                <div class="card-link-tag">/api/books</div>
+            </a>
+        </div>
+    </section>
+
+    <!-- Раздел: роли -->
+    <section>
+        <div class="section-title-row">
+            <div>
+                <div class="section-title">Разделы по ролям</div>
+                <div class="section-subtitle">
+                    Доступ к этим разделам зависит от роли пользователя в системе.
+                </div>
+            </div>
+        </div>
+
+        <div class="grid">
+            <a class="card-link" th:href="@{/admin}">
+                <div class="card-link-title">Админ-панель</div>
+                <div class="card-link-desc">
+                    Управление пользователями, ролями и справочниками библиотеки.
+                    Доступно только для роли <strong>ADMIN</strong>.
+                </div>
+                <div class="card-link-tag">/admin</div>
+            </a>
+
+            <a class="card-link" th:href="@{/librarian}">
+                <div class="card-link-title">Рабочее место библиотекаря</div>
+                <div class="card-link-desc">
+                    Книги, экземпляры, выдачи, штрафы — ежедневная работа библиотекаря.
+                    Роли: <strong>LIBRARIAN</strong> и <strong>ADMIN</strong>.
+                </div>
+                <div class="card-link-tag">/librarian</div>
+            </a>
+
+            <a class="card-link" th:href="@{/reader}">
+                <div class="card-link-title">Личный кабинет читателя</div>
+                <div class="card-link-desc">
+                    Просмотр своего профиля, активных и прошлых выдач, статуса штрафов.
+                    Роль: <strong>READER</strong>.
+                </div>
+                <div class="card-link-tag">/reader</div>
+            </a>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <span>Last_project · библиотечная система</span>
+        <div class="footer-links">
+            <a th:href="@{/login}">Вход</a>
+            <span>·</span>
+            <a th:href="@{/register}">Регистрация</a>
+        </div>
+    </footer>
+
+</div>
+</body>
+</html>

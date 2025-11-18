@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Книга</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        :root {
+            --bg: radial-gradient(circle at top left, #1e293b, #020617);
+            --card-bg: rgba(15, 23, 42, 0.96);
+            --card-border: rgba(148, 163, 184, 0.5);
+            --accent: #38bdf8;
+            --accent-soft: rgba(56, 189, 248, 0.16);
+            --accent-strong: #0ea5e9;
+            --danger: #f97373;
+            --text-main: #e5e7eb;
+            --text-muted: #9ca3af;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            height: 100%;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: var(--bg);
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .wrapper {
+            width: 100%;
+            max-width: 640px;
+            padding: 24px 16px;
+        }
+
+        .card {
+            border-radius: 20px;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            box-shadow:
+                    0 20px 40px rgba(15, 23, 42, 0.95),
+                    0 0 0 1px rgba(15, 23, 42, 0.7);
+            padding: 18px 18px 16px;
+        }
+
+        .card-header {
+            margin-bottom: 14px;
+        }
+
+        .card-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .card-subtitle {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 12px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            gap: 10px;
+        }
+
+        @media (max-width: 600px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        label {
+            font-size: 13px;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        select {
+            border-radius: 10px;
+            border: 1px solid rgba(148, 163, 184, 0.6);
+            background-color: rgba(15, 23, 42, 0.9);
+            color: var(--text-main);
+            padding: 8px 10px;
+            font-size: 14px;
+            outline: none;
+            width: 100%;
+        }
+
+        input[type="text"]:focus,
+        input[type="number"]:focus,
+        select:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.6);
+        }
+
+        select {
+            cursor: pointer;
+        }
+
+        .error {
+            font-size: 12px;
+            color: var(--danger);
+        }
+
+        .buttons {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            margin-top: 6px;
+            flex-wrap: wrap;
+        }
+
+        .btn-primary {
+            border-radius: 999px;
+            padding: 8px 16px;
+            border: none;
+            font-size: 13px;
+            background: linear-gradient(135deg, #38bdf8, #0ea5e9);
+            color: #0b1120;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            min-width: 130px;
+        }
+
+        .btn-primary:hover {
+            filter: brightness(1.05);
+        }
+
+        .btn-secondary {
+            border-radius: 999px;
+            padding: 8px 16px;
+            border: 1px solid rgba(148, 163, 184, 0.7);
+            font-size: 13px;
+            background-color: transparent;
+            color: var(--text-muted);
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 130px;
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .footer-note {
+            margin-top: 10px;
+            font-size: 11px;
+            color: var(--text-muted);
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+<div class="wrapper">
+    <div class="card">
+
+        <header class="card-header">
+            <h1 class="card-title"
+                th:text="${book.id} != null ? 'Редактирование книги' : 'Новая книга'">
+                Книга
+            </h1>
+            <p class="card-subtitle">
+                Заполни данные книги: название, ISBN, год, а также выбери автора и жанр из справочников.
+            </p>
+        </header>
+
+        <form th:action="@{${#httpServletRequest.requestURI}}"
+              th:object="${book}" method="post">
+
+            <div class="form-group">
+                <label for="title">Название</label>
+                <input id="title" type="text" th:field="*{title}" placeholder="Например: Война и мир">
+                <span class="error"
+                      th:if="${#fields.hasErrors('title')}"
+                      th:errors="*{title}"></span>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="isbn">ISBN</label>
+                    <input id="isbn" type="text" th:field="*{isbn}" placeholder="Например: 978-5-389-07471-4">
+                    <span class="error"
+                          th:if="${#fields.hasErrors('isbn')}"
+                          th:errors="*{isbn}"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="year">Год издания</label>
+                    <input id="year" type="number" th:field="*{year}" placeholder="Например: 2020">
+                    <span class="error"
+                          th:if="${#fields.hasErrors('year')}"
+                          th:errors="*{year}"></span>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="author">Автор</label>
+                    <select id="author" th:field="*{author}">
+                        <option value="" disabled
+                                th:if="${book.author} == null"
+                                selected>Выбери автора</option>
+                        <option th:each="a : ${authors}"
+                                th:value="${a.id}"
+                                th:text="${a.name}">
+                        </option>
+                    </select>
+                    <span class="error"
+                          th:if="${#fields.hasErrors('author')}"
+                          th:errors="*{author}"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="genre">Жанр</label>
+                    <select id="genre" th:field="*{genre}">
+                        <option value="" disabled
+                                th:if="${book.genre} == null"
+                                selected>Выбери жанр</option>
+                        <option th:each="g : ${genres}"
+                                th:value="${g.id}"
+                                th:text="${g.name}">
+                        </option>
+                    </select>
+                    <span class="error"
+                          th:if="${#fields.hasErrors('genre')}"
+                          th:errors="*{genre}"></span>
+                </div>
+            </div>
+
+            <div class="buttons">
+                <button type="submit" class="btn-primary">
+                    Сохранить
+                </button>
+
+                <a th:href="@{/admin/books}" class="btn-secondary">
+                    К списку книг
+                </a>
+            </div>
+        </form>
+
+        <div class="footer-note">
+            После сохранения книга появится в общем списке каталога.
+        </div>
+    </div>
+</div>
+</body>
+</html>

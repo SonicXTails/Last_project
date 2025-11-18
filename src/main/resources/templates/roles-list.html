@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Роли доступа</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        :root {
+            --bg: radial-gradient(circle at top left, #1e293b, #020617);
+            --card-bg: rgba(15, 23, 42, 0.98);
+            --card-border: rgba(148, 163, 184, 0.6);
+            --accent: #38bdf8;
+            --accent-strong: #0ea5e9;
+            --text-main: #e5e7eb;
+            --text-muted: #9ca3af;
+            --danger: #fb7185;
+            --warning: #facc15;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            height: 100%;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: var(--bg);
+            color: var(--text-main);
+        }
+
+        .page {
+            min-height: 100vh;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 24px 16px 32px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* шапка */
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .logo-block {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo-circle {
+            width: 32px;
+            height: 32px;
+            border-radius: 999px;
+            background: radial-gradient(circle at 30% 30%, #38bdf8, #0f172a 70%);
+            box-shadow: 0 0 20px rgba(56, 189, 248, 0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 16px;
+            color: #e0f2fe;
+        }
+
+        .logo-text-main {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .logo-text-sub {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .btn-small {
+            font-size: 12px;
+            padding: 6px 12px;
+            border-radius: 999px;
+            border: 1px solid rgba(148, 163, 184, 0.7);
+            background-color: rgba(15, 23, 42, 0.95);
+            color: var(--text-main);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        .btn-small:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        /* карточка со списком ролей */
+
+        .card {
+            border-radius: 18px;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            box-shadow:
+                    0 18px 36px rgba(15, 23, 42, 0.85),
+                    0 0 0 1px rgba(15, 23, 42, 0.8);
+            padding: 20px 18px 22px;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+
+        .card-title {
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .card-subtitle {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn-main {
+            border-radius: 999px;
+            padding: 8px 14px;
+            border: none;
+            font-size: 13px;
+            background: linear-gradient(135deg, #38bdf8, #0ea5e9);
+            color: #0b1120;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        .btn-main:hover {
+            filter: brightness(1.05);
+        }
+
+        .btn-ghost {
+            border-radius: 999px;
+            padding: 8px 14px;
+            border: 1px solid rgba(148, 163, 184, 0.7);
+            font-size: 13px;
+            background-color: transparent;
+            color: var(--text-muted);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .btn-ghost:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        /* таблица */
+
+        .table-wrap {
+            margin-top: 6px;
+            border-radius: 14px;
+            overflow: hidden;
+            border: 1px solid rgba(51, 65, 85, 0.9);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        thead {
+            background: linear-gradient(135deg, #020617, #020617);
+        }
+
+        thead th {
+            font-weight: 500;
+            color: var(--text-muted);
+            padding: 8px 10px;
+            text-align: left;
+            border-bottom: 1px solid rgba(51, 65, 85, 0.9);
+        }
+
+        tbody tr:nth-child(odd) {
+            background: rgba(15, 23, 42, 0.9);
+        }
+
+        tbody tr:nth-child(even) {
+            background: rgba(15, 23, 42, 0.7);
+        }
+
+        tbody td {
+            padding: 8px 10px;
+            border-bottom: 1px solid rgba(30, 41, 59, 0.9);
+        }
+
+        .td-actions {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .btn-table-warning,
+        .btn-table-danger {
+            border-radius: 999px;
+            padding: 5px 10px;
+            font-size: 11px;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-table-warning {
+            background: var(--warning);
+            color: #1f2937;
+        }
+
+        .btn-table-warning:hover {
+            filter: brightness(1.05);
+        }
+
+        .btn-table-danger {
+            background: var(--danger);
+            color: #111827;
+        }
+
+        .btn-table-danger:hover {
+            filter: brightness(1.05);
+        }
+
+        .empty-row {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 13px;
+        }
+
+        .footer {
+            margin-top: auto;
+            padding-top: 4px;
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+<body>
+<div class="page">
+
+    <!-- шапка -->
+    <header class="top-bar">
+        <div class="logo-block">
+            <div class="logo-circle">L</div>
+            <div>
+                <div class="logo-text-main">Роли доступа</div>
+                <div class="logo-text-sub">Администрирование пользователей</div>
+            </div>
+        </div>
+
+        <a class="btn-small" th:href="@{/admin}">Панель администратора</a>
+    </header>
+
+    <!-- список ролей -->
+    <section class="card">
+        <div class="card-header">
+            <div>
+                <div class="card-title">Список ролей</div>
+                <div class="card-subtitle">
+                    Системные роли используются для разграничения прав
+                    (администратор, библиотекарь, читатель и т.д.).
+                </div>
+            </div>
+            <div class="actions">
+                <a class="btn-main" th:href="@{/admin/roles/create}">Создать роль</a>
+            </div>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th style="width: 60px;">ID</th>
+                    <th>Название роли</th>
+                    <th style="width: 210px;">Действия</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="r : ${roles}">
+                    <td th:text="${r.id}">1</td>
+                    <td th:text="${r.name}">ROLE_ADMIN</td>
+                    <td>
+                        <div class="td-actions">
+                            <a class="btn-table-warning"
+                               th:href="@{'/admin/roles/edit/' + ${r.id}}">
+                                Изменить
+                            </a>
+
+                            <form th:action="@{'/admin/roles/delete/' + ${r.id}}"
+                                  method="post"
+                                  onsubmit="return confirm('Удалить роль?');">
+                                <button type="submit" class="btn-table-danger">
+                                    Удалить
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(roles)}">
+                    <td colspan="3" class="empty-row">
+                        Ролей пока нет
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <div class="footer">
+        Last_project · управление ролями
+    </div>
+</div>
+</body>
+</html>
